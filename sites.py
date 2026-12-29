@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Write one single-page site per project into the directory given as argv[1]."""
+import datetime
+import json
 import pathlib
 import sys
 from html import escape
@@ -83,35 +85,14 @@ SITES = {
     ], "An idea in early development. Not open to users. Do not enter real personal data.", True, True),
 }
 
-# subdomain: (date, what's new)
-NEWS = {
-    "q2rtx": ("28 December 2026", [
-        "The upscalers and frame generation now come from my UniversalScalers-Vulkan library",
-        "Added DLSS 4, Arm ASR, FSR 1 and SGSR 1",
-        "Frame generation can be set up to 6x",
-        "The files FSR 4, XeSS and DLSS need are set up the first time you start the game",
-        "Moved to SDL 3",
-    ]),
-    "scalers": ("28 December 2026", [
-        "Added DLSS 4, Arm ASR, FSR 1 and SGSR 1",
-        "Added DLSS and XeSS frame generation alongside FSR",
-        "A setup tool fetches the vendors' files and shares them between games",
-        "Added Rust bindings, and it now builds on Windows",
-        "Fixed FSR 1 sharpening, and several problems found on an RTX 5090",
-    ]),
-    "libc": ("28 December 2026", [
-        "On Android, names are looked up through the system's own resolver",
-        "The loader supports Android's linker namespaces and dlopen extensions",
-        "More of the functions Android programs and vendor libraries expect",
-        "More blocking calls are cancellation points, as POSIX asks",
-        "Libraries opened with dlopen can use the static TLS block",
-    ]),
-    "overlay": ("28 December 2026", [
-        "Rust 1.101.0, GE-Proton 11.20 and OpenXR 1.1.67",
-        "Quake II RTX moved to SDL 3",
-        "llama.cpp has fixes for Muse tool calls, and drafts that adapt their length",
-    ]),
-}
+HERE = pathlib.Path(__file__).resolve().parent
+NEWS = json.loads((HERE / "news.json").read_text())
+
+
+def day(iso):
+    d = datetime.date.fromisoformat(iso)
+    return f"{d.day} {d:%B %Y}"
+
 
 STYLE = """:root { color-scheme: light dark; --bg: #faf8f5; --text: #1d1b19; --muted: #5f5a54; --accent: #b4430f; }
 @media (prefers-color-scheme: dark) { :root { --bg: #141312; --text: #eeeae4; --muted: #aaa39a; --accent: #ff8a4c; } }
@@ -132,8 +113,8 @@ def page(sub, name, repo, lead, points, note, source, support):
     items = "".join(f"<li>{escape(p)}</li>" for p in points)
     extra = f'<p class="muted">{escape(note)}</p>' if note else ""
     news = ""
-    if sub in NEWS:
-        date, changes = NEWS[sub]
+    if NEWS.get(sub, {}).get("points"):
+        date, changes = day(NEWS[sub]["date"]), NEWS[sub]["points"]
         news = (f'<h2>What\'s new</h2>\n<p class="muted">{date}</p>\n'
                 f"<ul>{''.join(f'<li>{escape(c)}</li>' for c in changes)}</ul>\n")
     return f"""<!DOCTYPE html>

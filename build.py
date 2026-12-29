@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
+import datetime
+import json
+import pathlib
 import re
 from html import escape
 
-NEWS = [
-    ("Quake II RTX", "28 December 2026", "New upscalers, frame generation up to 6x and a move to SDL 3.", "https://q2rtx.fireburn.co.uk"),
-    ("Scalers", "28 December 2026", "DLSS 4, Arm ASR, FSR 1 and SGSR 1, plus DLSS and XeSS frame generation.", "https://scalers.fireburn.co.uk"),
-    ("llvm-libc", "28 December 2026", "Android's name resolver, linker namespaces and more of the functions Android expects.", "https://libc.fireburn.co.uk"),
-    ("Overlay", "28 December 2026", "Rust 1.101.0, GE-Proton 11.20 and OpenXR 1.1.67.", "https://overlay.fireburn.co.uk"),
-    ("Vino", "21 December 2026", "What I've filed with the UK Intellectual Property Office, and what happens next.", "https://vino.fireburn.co.uk"),
-]
+HERE = pathlib.Path(__file__).resolve().parent
+NEWS = json.loads((HERE / "news.json").read_text())
+
+
+def day(iso):
+    d = datetime.date.fromisoformat(iso)
+    return f"{d.day} {d:%B %Y}"
+
 
 SECTIONS = [
     ("Apps", [
@@ -48,12 +52,15 @@ def card(name, text, url, label):
     return f"<li><h3>{escape(name)}</h3><p>{escape(text)}</p>{link}</li>"
 
 
+LATEST = sorted(NEWS.items(), key=lambda n: n[1]["date"], reverse=True)[:6]
+
+
 def news(name, date, text, url):
     return (f'<li><h3>{escape(name)}</h3><p><small>{date}</small><br>{escape(text)}</p>'
             f'<a href="{url}">See more<span class="sr"> about {escape(name)}</span></a></li>')
 
 
-body = f"<section><h2>What's new</h2><ul>{''.join(news(*n) for n in NEWS)}</ul></section>" + "".join(
+body = f"<section><h2>What's new</h2><ul>{''.join(news(n['name'], day(n['date']), n['summary'], f'https://{sub}.fireburn.co.uk') for sub, n in LATEST)}</ul></section>" + "".join(
     f"<section><h2>{escape(title)}</h2><ul>{''.join(card(*c) for c in cards)}</ul></section>"
     for title, cards in SECTIONS
 )

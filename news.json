@@ -1,0 +1,54 @@
+{
+ "q2rtx": {
+  "name": "Quake II RTX",
+  "date": "2026-12-28",
+  "summary": "New upscalers, frame generation up to 6x and a move to SDL 3.",
+  "points": [
+   "The upscalers and frame generation now come from my UniversalScalers-Vulkan library",
+   "Added DLSS 4, Arm ASR, FSR 1 and SGSR 1",
+   "Frame generation can be set up to 6x",
+   "The files FSR 4, XeSS and DLSS need are set up the first time you start the game",
+   "Moved to SDL 3"
+  ]
+ },
+ "scalers": {
+  "name": "Scalers",
+  "date": "2026-12-28",
+  "summary": "DLSS 4, Arm ASR, FSR 1 and SGSR 1, plus DLSS and XeSS frame generation.",
+  "points": [
+   "Added DLSS 4, Arm ASR, FSR 1 and SGSR 1",
+   "Added DLSS and XeSS frame generation alongside FSR",
+   "A setup tool fetches the vendors' files and shares them between games",
+   "Added Rust bindings, and it now builds on Windows",
+   "Fixed FSR 1 sharpening, and several problems found on an RTX 5090"
+  ]
+ },
+ "libc": {
+  "name": "llvm-libc",
+  "date": "2026-12-28",
+  "summary": "Android's name resolver, linker namespaces and more of the functions Android expects.",
+  "points": [
+   "On Android, names are looked up through the system's own resolver",
+   "The loader supports Android's linker namespaces and dlopen extensions",
+   "More of the functions Android programs and vendor libraries expect",
+   "More blocking calls are cancellation points, as POSIX asks",
+   "Libraries opened with dlopen can use the static TLS block"
+  ]
+ },
+ "overlay": {
+  "name": "Overlay",
+  "date": "2026-12-28",
+  "summary": "Rust 1.101.0, GE-Proton 11.20 and OpenXR 1.1.67.",
+  "points": [
+   "Rust 1.101.0, GE-Proton 11.20 and OpenXR 1.1.67",
+   "Quake II RTX moved to SDL 3",
+   "llama.cpp has fixes for Muse tool calls, and drafts that adapt their length"
+  ]
+ },
+ "vino": {
+  "name": "Vino",
+  "date": "2026-12-21",
+  "summary": "What I've filed with the UK Intellectual Property Office, and what happens next.",
+  "points": []
+ }
+}
