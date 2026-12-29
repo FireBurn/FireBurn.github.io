@@ -71,12 +71,10 @@ SITES = {
     ], "You must own the original games. Source not yet published.", False, False),
     "libc": ("llvm-libc for Gentoo and Android", "llvm-project/tree/libc-shared-lib-support",
              "Running real Linux and Android userlands on LLVM's own C library.", [
-        "A shared library loader for llvm-libc",
-        "Gentoo built on llvm-libc, with neither glibc nor musl",
-        "The whole of LineageOS 24 (Android 17) running on a OnePlus 11, with llvm-libc in place of bionic",
-        "Precompiled Android programs work unchanged, from Chrome to the phone's own vendor software",
-        "x86-64, AArch64 and RISC-V",
-        "Sending the pieces upstream in small groups",
+        "A shared library build of llvm-libc, with its own loader",
+        "Gentoo running on it in place of glibc",
+        "Android running on it in place of bionic",
+        "Sending the pieces upstream in small groups, with 29 libc changes merged so far",
     ], "Work in progress, on a branch of my llvm-project fork. Not an official LLVM release.", True, True),
     "noodl": ("NooDL", "NooDL", "Friendship, chat and dating for adults, built around consent.", [
         "Consent enforced by the server",
@@ -84,6 +82,47 @@ SITES = {
         "No public scores",
         "Over 18s only",
     ], "An idea in early development. Not open to users. Do not enter real personal data.", True, True),
+}
+
+# Longer sections for the sites that need them: (heading, introduction, points)
+DETAILS = {
+    "libc": [
+        ("The shared library",
+         "LLVM's libc is normally linked into each program as a static library. My branch also builds it as shared libraries, so a whole system can use one copy.", [
+            "Builds libc.so and libm.so for Linux, and names them as Android expects there",
+            "Adds several hundred functions that real programs needed, covering threads, locales, wide characters, name lookup and more",
+            "Keeps working when programs are built with link time optimisation",
+            "The binary interface isn't stable yet, so programs may need rebuilding after an update",
+        ]),
+        ("The loader",
+         "The loader starts a program, finds the shared libraries it needs and connects them together. llvm-libc didn't have one, so I wrote one that shares its code with dlopen.", [
+            "Handles dlopen, thread-local storage, symbol versions, lazy binding and LD_PRELOAD",
+            "Tells debuggers which libraries are loaded",
+            "Runs on x86-64 and AArch64, with a RISC-V version too",
+            "I've opened a draft upstream to ask how LLVM would like to take this forward",
+        ]),
+        ("Replacing glibc",
+         "On my Gentoo machine, llvm-libc is the system's C library. It runs a full Plasma desktop, with Firefox and Chromium built against it.", [
+            "Types and constants match glibc's where programs rely on them, which cuts down on patching",
+            "The Gentoo profile and the patches some packages need are in my overlay",
+            "Software only supplied for glibc, such as Steam, still uses its own separate copy of glibc",
+        ]),
+        ("Replacing bionic",
+         "Bionic is Android's C library. On a OnePlus 11, I've replaced it with llvm-libc across the whole of LineageOS 24 (Android 17).", [
+            "Provides the extra functions, headers and data layouts that Android code expects from bionic",
+            "Supports Android's linker namespaces, which control the libraries each app can see",
+            "Looks names up through Android's own network service",
+            "Runs precompiled apps and the phone's vendor software without rebuilding them",
+            "64-bit only for now",
+        ]),
+    ],
+}
+LINKS = {
+    "libc": [
+        ("Loader draft on GitHub", "https://github.com/llvm/llvm-project/pull/236698"),
+        ("Introduction on the LLVM forum", "https://discourse.llvm.org/t/shared-llvm-libc-with-a-dynamic-loader-running-a-self-hosting-gentoo-system/91817"),
+        ("Gentoo overlay", "https://overlay.fireburn.co.uk"),
+    ],
 }
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -109,10 +148,15 @@ def page(sub, name, repo, lead, points, note, source, support):
     links = []
     if source:
         links.append(f'<a href="{GH}{repo}">Source on GitHub</a>')
+    links += [f'<a href="{url}">{escape(text)}</a>' for text, url in LINKS.get(sub, [])]
     if support:
         links.append('<a href="https://buymeacoffee.com/fireburn">Buy me a coffee</a>')
     items = "".join(f"<li>{escape(p)}</li>" for p in points)
     extra = f'<p class="muted">{escape(note)}</p>' if note else ""
+    details = "".join(
+        f"<h2>{escape(title)}</h2>\n<p>{escape(intro.removesuffix('.'))}</p>\n"
+        f"<ul>{''.join(f'<li>{escape(d)}</li>' for d in more)}</ul>\n"
+        for title, intro, more in DETAILS.get(sub, []))
     news = ""
     if NEWS.get(sub, {}).get("points"):
         date, changes = day(NEWS[sub]["date"]), NEWS[sub]["points"]
@@ -136,7 +180,7 @@ def page(sub, name, repo, lead, points, note, source, support):
 <p>{escape(lead)}</p>
 <ul>{items}</ul>
 {extra}
-{news}<p>{' · '.join(links)}</p>
+{details}{news}<p>{' · '.join(links)}</p>
 <footer>{escape(NOTICE)}</footer>
 </body>
 </html>
