@@ -73,7 +73,8 @@ SITES = {
              "Running real Linux and Android userlands on LLVM's own C library.", [
         "A shared library loader for llvm-libc",
         "Gentoo built on llvm-libc, with neither glibc nor musl",
-        "Android built from source against llvm-libc in place of bionic",
+        "The whole of LineageOS 24 (Android 17) running on a OnePlus 11, with llvm-libc in place of bionic",
+        "Precompiled Android programs work unchanged, from Chrome to the phone's own vendor software",
         "x86-64, AArch64 and RISC-V",
         "Sending the pieces upstream in small groups",
     ], "Work in progress, on a branch of my llvm-project fork. Not an official LLVM release.", True, True),

@@ -25,14 +25,14 @@
  },
  "libc": {
   "name": "llvm-libc",
-  "date": "2026-12-28",
-  "summary": "Android's name resolver, linker namespaces and more of the functions Android expects.",
+  "date": "2026-12-29",
+  "summary": "A OnePlus 11 now runs the whole of Android on llvm-libc, including precompiled apps like Chrome.",
   "points": [
-   "On Android, names are looked up through the system's own resolver",
-   "The loader supports Android's linker namespaces and dlopen extensions",
-   "More of the functions Android programs and vendor libraries expect",
-   "More blocking calls are cancellation points, as POSIX asks",
-   "Libraries opened with dlopen can use the static TLS block"
+   "I've installed a complete LineageOS 24 build on a OnePlus 11. Its apps, system services and vendor programs all use llvm-libc instead of bionic",
+   "Precompiled Android binaries run without being rebuilt. That includes Chrome from the Play Store and the vendor's own modem and fingerprint software",
+   "Chrome needs two loader fixes that are still being reviewed, so they aren't in the public branch yet",
+   "The phone runs Linux 7.4 with my own patches and Mesa's open graphics drivers. Sending the kernel work upstream is next",
+   "It's 64-bit only, and there's still testing to do"
   ]
  },
  "overlay": {
